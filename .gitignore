@@ -11,17 +11,6 @@
 .venv/
 /venv/
 
-
-# conversion artifacts:
-/*.npy
-/*.pt
-/*.onnx
-/*.tflite
-/*_saved_model/
-
-# eIQ payload: fetched by scripts/local-setup.sh, never committed
-/nxp-lib/
-
 # when making packages:
 *.tgz
 *.zip
@@ -32,5 +21,4 @@ iotcDeviceConfig.json
 
 # Project-specific - some temprorary
 MaxArm/
-/agenttools/
 

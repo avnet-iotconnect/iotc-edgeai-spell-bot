@@ -8,6 +8,7 @@ and the arm picks them up with its suction cup and sets them down in a row.
 
 The demo reports to /IOTCONNECT and streams the camera's picture there.
 
+![Demo Snapshot](media/avnetdemo.jpg)
 
 # Hardware
 

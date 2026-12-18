@@ -1,0 +1,24 @@
+# IDE and agent files
+.idea/
+.kilo/
+
+# temp work files
+/work*/
+
+# python-related
+*/__pycache__/
+*.pyc
+.venv/
+/venv/
+
+# when making packages:
+*.tgz
+*.zip
+
+# Prevent accidental upload of device configuration
+*.pem
+iotcDeviceConfig.json
+
+# Project-specific - some temprorary
+MaxArm/
+

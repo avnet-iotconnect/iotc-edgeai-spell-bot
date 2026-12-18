@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fine Tune · MaxArm</title>
+  <link rel="stylesheet" href="/common/page.css">
+  <link rel="stylesheet" href="/common/view.css">
+  <link rel="stylesheet" href="tests.css">
+  <script type="module" src="tests.js"></script>
+</head>
+<body>
+<header class="top"></header>
+
+<main class="tests">
+
+  <section class="card blocked" id="blocked" hidden>
+    <svg class="blocked-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="5"/>
+      <circle cx="24" cy="25" r="7.5"/><path d="M17 12l3-5h8l3 5"/><path d="M8 42 40 8"/></svg>
+    <h2>The camera is not calibrated yet</h2>
+    <p id="blocked-why"></p>
+    <a class="btn primary" href="/camera/">Go to the camera page</a>
+  </section>
+
+  <section class="card view">
+    <div class="card-head">
+      <h2>The desk, from above</h2>
+      <div class="tools">
+        <span class="hint">grid, mm</span>
+        <div class="seg" id="steps"></div>
+        <button class="btn rotate" id="rotate" title="Turn the view a quarter turn, to match how the arm stands">
+          ⟳ Rotate view</button>
+      </div>
+    </div>
+    <div class="view-body">
+      <canvas id="grid" title="Click to bring the cup over that point, just over a cube's height"></canvas>
+      <div class="zcol">
+        <span class="zlabel">HEIGHT <em>desk</em></span>
+        <output class="num" id="z-out" title="The height over the desk the arm is sent to"></output>
+        <button class="btn higher" id="z-higher"
+          title="Let the slider go 20 mm higher">▲ 20 mm</button>
+        <button class="btn safe" id="z-safe" title="Up, well clear of the cubes"></button>
+        <button class="btn notch" id="z-notch" title="Down to just over a cube's top"></button>
+        <button class="btn zstep" id="z-up" title="1 mm up">Z+</button>
+        <div class="zbar">
+          <input type="range" class="vertical" id="z-slider" step="1">
+          <span class="zscale" id="z-scale"></span>
+          <span class="znotch" id="z-notch-mark"><b></b></span>
+          <span class="zend top" id="z-top"></span>
+          <span class="zend bottom" id="z-bottom"></span>
+        </div>
+        <button class="btn zstep" id="z-down" title="1 mm down">Z−</button>
+        <button class="btn lower" id="z-lower"
+          title="Let the slider go 2 mm lower: below 0 the cup presses into the desk"
+          >▼ 2 mm</button>
+      </div>
+    </div>
+
+    <div class="arm-row">
+      <div class="readout" id="readout">
+        <span></span><span>X</span><span>Y</span><span>Z</span>
+        <span class="label">Target</span>
+        <b class="num" id="target-x"></b><b class="num" id="target-y"></b><b class="num" id="target-z"></b>
+        <span class="label says">Arm says<i class="spinner" title="Reading the servos"></i></span>
+        <span class="num says" id="says-x"></span><span class="num says" id="says-y"></span>
+        <span class="num says" id="says-z"></span>
+      </div>
+      <button class="btn small" id="copy" title="Copy the target and what the arm says as one line">COPY</button>
+      <div class="pad" title="1 mm the way the view shows">
+        <button class="btn" data-dir="up"></button>
+        <button class="btn" data-dir="left"></button>
+        <span class="hub">1 mm</span>
+        <button class="btn" data-dir="right"></button>
+        <button class="btn" data-dir="down"></button>
+      </div>
+      <button class="btn primary record" id="record">● RECORD<br>POINT</button>
+    </div>
+    <p class="hint space">Click the grid where the red cube stands: the cup comes down just over it. Center the cube
+      under the cup with the arrows, then <b>RECORD POINT</b>.</p>
+
+    <div class="legend">
+      <span><i class="swatch reach"></i>furthest reach</span>
+      <span><i class="swatch reach-min"></i>nearest reach</span>
+      <span><i class="swatch target"></i>target</span>
+      <span><i class="swatch says"></i>arm says</span>
+      <span><i class="swatch found"></i>red cube, as the camera found it</span>
+      <span><i class="swatch touch"></i>ARM TO DESK's point</span>
+      <span><i class="swatch point"></i>a point</span>
+      <span><i class="swatch next"></i>a good place for the next point</span>
+    </div>
+  </section>
+
+  <section class="card live">
+    <div class="card-head">
+      <h2>Camera</h2>
+      <span class="hint" id="feed-device"></span>
+      <div class="tools">
+        <label class="switch" title="The arm's reach and where it is, drawn over the picture">
+          <input type="checkbox" id="guides" checked><span class="track"></span>Guides</label>
+        <label class="switch" title="A 10 mm grid on the desk, drawn through the calibration"
+          ><input type="checkbox" id="desk-grid"><span class="track"></span>Desk grid</label>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="touch"><svg class="touch-icon" viewBox="0 0 32 32" aria-hidden="true">
+        <ellipse cx="16" cy="18" rx="11" ry="6.5"/><path d="M16 3v10M16 23v6M2 18h8M22 18h8"/>
+        <circle cx="16" cy="18" r="1.8"/></svg>ARM TO DESK</button>
+      <button class="btn help-dot" data-help="help-touch.md" data-title="Arm to desk" title="What it is for">?</button>
+      <button class="btn" id="find"><span id="find-icon"></span>FIND RED CUBE</button>
+      <button class="btn help-dot" data-help="help-find.md" data-title="Find the red cube" title="What it is for"
+        >?</button>
+      <span class="save-side">
+        <span class="save-note" id="save-note"></span>
+        <button class="btn primary" id="save">SAVE CALIBRATION</button>
+      </span>
+    </div>
+    <div class="feed-box" id="feed-box">
+      <img id="feed" alt="">
+      <img id="found-layer" class="layer" alt="">
+      <canvas id="marks"></canvas>
+      <span class="feed-badge" id="feed-badge"></span>
+      <span class="feed-note" id="feed-note"></span>
+    </div>
+
+    <div class="results">
+      <p><b>Arm to desk</b> <span class="trial-result" id="touch-result"></span></p>
+      <p><b>Red cube</b> <span class="trial-result" id="find-result"></span></p>
+    </div>
+  </section>
+
+  <section class="card refine">
+    <div class="card-head">
+      <h2>Refine the calibration</h2>
+      <span id="refine-count"></span>
+      <div class="tools">
+        <button class="btn ghost" id="clear" title="Remove every point, the cubes' too">CLEAR</button>
+      </div>
+    </div>
+    <p class="refine-ask" id="refine-ask"></p>
+    <p class="refine-fit" id="refine-fit"></p>
+    <div class="table-wrap">
+      <table class="list" id="points">
+        <thead>
+          <tr>
+            <th rowspan="2">#</th><th rowspan="2">X</th><th rowspan="2">Y</th>
+            <th rowspan="2" title="Where the camera sees the cube">seen X</th>
+            <th rowspan="2">seen Y</th>
+            <th colspan="2" class="group" title="With the calibration in use">off now</th>
+            <th rowspan="2" title="How far off this point would be if it were left out: how well the calibration
+does between points">without it</th>
+            <th rowspan="2"></th>
+          </tr>
+          <tr class="sub">
+            <th title="How far the cube the camera sees is from where the arm said the cup was. 0 once saved">XY</th>
+            <th title="How much taller (+) or shorter (-) than it is the camera sees the cube. One point far off while
+the others are not: remove it and record it again">Z</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+<div id="toasts"></div>
+</body>
+</html>

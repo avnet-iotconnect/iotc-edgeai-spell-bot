@@ -105,8 +105,6 @@ scp iotcDeviceConfig.json root@<board's IP>:tiles/config/
 
 # Building and Installing The Demo
 
-# Building The Package
-
 With this repo cloned or downloaded to your PC, run the following command:
 
 ```bash

@@ -6,7 +6,7 @@ It runs on the NXP FRDM-IMX95 and drives a Hiwonder MaxArm over USB.
 A camera looks down at the desk. The board finds the tiles in the picture, reads the letter on each one,
 and the arm picks them up with its suction cup and sets them down in a row.
 
-The demo reports to /IOTCONNECT and streams the camera's feed.
+The demo reports to /IOTCONNECT and streams the camera feed.
 
 ![Demo Snapshot](media/avnetdemo.jpg)
 

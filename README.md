@@ -84,7 +84,7 @@ Log in at [console.iotconnect.io](https://console.iotconnect.io).
 
 ### Device Template
 
-Import `files/device-template.json` from the package as a device template:
+Import `files/device-template.json` from this repo as the device template:
 [Importing a Device Template](https://github.com/avnet-iotconnect/avnet-iotconnect.github.io/blob/main/documentation/iotconnect/import_device_template.md).
 
 ### Device
@@ -102,48 +102,87 @@ including the BEGIN and END lines.
 scp iotcDeviceConfig.json root@<board's IP>:tiles/config/
 ```
 
-# Installing the Demo
+# Building and Installing The Demo
 
-On the board, as root:
+# Building The Package
+
+With this repo cloned or downloaded to your PC, run the following command:
+
+```bash
+source/scrpts/package.sh
+```
+
+SCP generated ```source/tiles.tgz``` that was built with package.sh to your board into root's home *at /root*.
+
+SSH to the board or use a terminal. On the board, as root:
 
 ```bash
 mkdir -p ~/tiles && cd ~/tiles
-# TODO: wget -O tiles.tgz https://downloads.iotconnect.io/partners/nxp/packages/tiles.tgz
-# For now, SCP to the boar the tgz built with <pilot-name>/scrpts/package.sh
-tar zxf tiles.tgz
+tar zxf ../tiles.tgz
 ./install.sh
 ```
 
 `install.sh` adds the arm's USB serial driver, which this image does not have,
-and installs the Python packages the demo needs into `venv/`.
+and installs the Python packages the demo needs into `tiles/venv/`.
 At the end it prints the device's certificate for /IOTCONNECT (above).
 
-To update, download and unpack a newer package in the same place, and run `./install.sh` again.
+If needing to update the sources, SCP an updated tiles.tgz and then run `./install.sh` again.
 Your calibration and the device's identity, in `config/`, are kept.
-
 
 # Running the Demo
 
-First calibrate, once per setup and again if the camera is moved:
-
+First, run the application:
 ```bash
 cd ~/tiles
-./run.sh
+./run.sh # this runner also has some useful option. See more with ./run.sh --help
 ```
+
+Then, in a browser, go to the board's IP address on port 8080. The web app has buttons to calibrate the camera and run the demo.
 
 It prints the addresses it can be reached at, like `http://192.168.1.20:8080/`.
-Open one in a browser on another machine, and go through the pages from left to right.
-Ctrl-C stops it.
+Open the printed URL in a browser on your PC, and go through the pages from left to right.
 
-Then the demo:
+Calibration should be done once per setup. If the camera or the arm is moved,
+the calibration process will need to be done again. 
+Please see [CALIBRATION.md](CALIBRATION.md) for detailed instructions for calibration.
 
-```bash
-./run.sh              # Both /IOTCONNECT and the web app. Type commands on the console.
-./run.sh --no-iotc    # Without /IOTCONNECT, just the web app.
-./run.sh --no-webapp  # Once done with calibration, you can skip the webapp and just run the demo.
-```
+Once the calibration is complete, click the **Tiles** page to run the actual demo:
+- Click the *Locate Tiles* button to find the tiles on the desk.
+- Pick a word that can be spelled, and click the *Place* button to have the arm spell it out with the tiles.
+- The arm will place the tiles in an arc around the arm.
 
-The calibration app and the demo cannot run at the same time: each one needs the arm and the camera.
+Feedback and adjustments:
+- Orange tiles that are too close together will not be included in the list of available tiles. Spread the tiles apart. 
+- Red tiles that are outside the arm's reach will not be included as well.
+- Check that each tile has a green wireframe and letter chevron next to it. 
+  If not, try simpler handwriting or move the tile closer to the camera.
+- Choose a different *Reader Position* to orient placed in desired orientation.
+- Adjust *Tile Offset* if the arm tends to not pick up the tiles correctly.
+
+If you have the ARA2-M2-16G-GT board connected to the IMX95, you can use the Chat page to challenge the agent to find words,
+describe them and place them on the desk. A word library is included to help the agent find words that can be spelled.
+The agent can also interpret what you need done like:
+- Word with specific number of letters: "A 7-letter word".
+- Tell the agent to just give you a word but not run the arm: "Find a word, but don't place".
+- Give it a hint for a word that you want it to find and spell: "A farm animal"
+- Rather than clicking the button, you can tell it: "Locate tiles".
+
+
+## Working With /IOTCONNECT
+
+/IOTCONNECT integration supports a custom WebRTC camera feed with an overlay 
+that reports agent feedback and tile status.
+Commands that can be issued from the cloud to the board.
+Telemetry reports status of the tiles on the board.
+
+To see the WebRTC camera feed, go to the /IOTCONNECT console, select your device, and click on the **Video Streaming** tab.
+
+![media/webrtc-overlay.jpg](media/webrtc-overlay.jpg)
+
+To chat with the agent, send the `agent` command with the text you want to send. 
+The agent will respond in telemetry as `answer` and in the WebRTC overlay.
+
+See commands and telemetry values at [files/device-template.json](files/device-template.json).
 
 
 # Tips and Troubleshooting

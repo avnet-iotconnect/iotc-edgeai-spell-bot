@@ -10,7 +10,8 @@ In the webapp, clicking the *? HELP* icon will show the instructions for that pa
 - Use packing tape under the arm's suction cups to use as extra grip between the suction cups and the desk surface, if needed.
 - Validate that the arm is level and not tilted to one side. See picture below for one of many ways that this can be checked
 by using a stack of demo tiles.
-![arm-suction-check.png](media/arm-suction-check.png)
+- 
+![arm-suction-check.jpg](media/arm-suction-check.jpg)
 
 If the arm is not perfectly leveled and snug against the desk,
 the calibration will be inaccurate and the arm may not be able to pick up tiles.
@@ -29,7 +30,8 @@ The cubes will be used to calibrate the camera and the arm with the
 **Camera** webapp page.
 
 Follow this screenshot of the calibration app to learn the steps for each cube.
-![calibration-steps.png](media/calibration-steps.png)
+
+![calibration-steps.jpg](media/calibration-steps.jpg)
 
 Use the page's *? HELP* button to learn more.
 
@@ -40,7 +42,8 @@ even if camera itself is titled (like in our screenshots).
 
 This screenshot shows one of the possible camera placement scenarios and
 key points to take while placing the cubes and the camera.
-![calibration-camera-view.png](media/calibration-camera-view.png)
+
+![calibration-camera-view.jpg](media/calibration-camera-view.jpg)
 
 
 

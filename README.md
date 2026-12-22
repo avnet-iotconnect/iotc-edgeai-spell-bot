@@ -10,38 +10,69 @@ The demo reports to /IOTCONNECT and streams the camera feed.
 
 ![Demo Snapshot](media/avnetdemo.jpg)
 
-# Hardware
+## Required Hardware
 
-- [NXP FRDM-IMX95](https://www.avnet.com/americas/product/nxp/frdm-imx95/evolve-122131125/)
 - [Hiwonder MaxArm](https://www.amazon.com/LewanSoul-Bluetooth-Connection-Programming-Education/dp/B0CG5YJKQV)
 It comes with ESP32 controller board, dedicated power supply, and the three cubes (red, green and blue) 
 used for camera calibration.
-- (Optional) [ARA2-M2-16G-GT](https://www.nxp.com/design/design-center/development-boards-and-designs/ARA2-M2-16G-GT)
-for LLM chat functionality.
+- Either:
+  - [Arduino VENTUNO Q](https://store-usa.arduino.cc/products/ventuno-q) or
+  - [NXP FRDM-IMX95](https://www.avnet.com/americas/product/nxp/frdm-imx95/evolve-122131125/) 
+    - (Optional for NXP) [ARA2-M2-16G-GT](https://www.nxp.com/design/design-center/development-boards-and-designs/ARA2-M2-16G-GT)
+    for LLM chat functionality.
 - [Logitech C920s](https://www.amazon.com/Logitech-C920S-Pro-HD-Webcam/dp/B07K986YLL).
   - While other USB camera may work, they may have undesirable properties like barrel effect, 
   or non-uniform pixels or non-matching aspect ratio properties which could make calibration unusable.
-- Blank [25 x 25 mm tiles](https://www.amazon.com/dp/B0CWV4PWZK), with a capital letter written on each.
+- Blank [25 x 25 mm tiles](https://www.amazon.com/dp/B0CWV4PWZK), with a capital letter handwritten on each.
+- Additional cabling and power: See below A dedicated USB-C **fast** phone charger or equivalent to power the board.
 
-## Recommended Additional Hardware and Tools
+## Recommended Items
 
-- [NXP FRDM-IMX95](https://www.avnet.com/americas/product/nxp/frdm-imx95/evolve-122131125/)
+- A webcam stand like this
+  [InnoGear Webcam Stand](https://www.amazon.com/InnoGear-Webcam-Flexible-Gooseneck-Logitech/dp/B08M5ZGL9R/) or similar, depending on your desk setup, 
+  pick an ideal stand to place and keep the camera in optimal view of the desk.
+- If your desk surface is not smooth, packing tape can be applied to the desk below the 
+  arm's base suction cup to help hold the arm firmly in place. This way we avoid invalidating calibration
+  or causing the suction pump to fail to pick up a tile.
 
-- A dedicated USB-C **fast** phone charger or equivalent to power the NXP board.
+
+### For Arduino VENTUNO Q
+
+To make things easier to understand, we will lay out the three USB ports available on the board 
+and their intended use:
+- USB-C port: **Either**:
+  - Board power 
+  - **or** *Arduino App Lab* connection.
+    The PC USB-C port cannot power the board over this port, so you will not be able to use this port for the first time setop.
+    As an alternative, you can use a USB-C hub with power passthrough like the
+    [Arduino USB-C Hub (8 in 1)](https://store-usa.arduino.cc/products/usb-c-hub-8-in-1)
+- USB-A 1: Camera
+- USB-A 2: The Hiwonder robot arm.
+
+The Arduino VENTUNO Q box **DOES NOT** include a power supply or any cabling in the box,
+However if you order form the Arduino website, you will get a free USB-C 64W power supply
+and a USB-C to USB-C cable. If using a *fast charger* ensure that it can provide the required power.
+
+There are two other ways to power the board - with a barrel jack or the screw terminal.
+To see more about those options, see the [Arduino VENTUNO Q documentation](https://docs.arduino.cc/tutorials/ventuno-q/user-manual/).
+
+The board must be set up with Arduino App Lab - there is no default user password!
+If you are using the USB-C to power the board, your only option is to set up the board with
+a **mouse, keyboard, and an HDMI monitor** with cabling, so ensure that you have those available 
+before you start.
+
+### For NXP FRDM-IMX95
+
+- A separate USB-C USB PD (Power Delivery) adapter rated at least 65 W. The board should not be powered over USB from a PC.
+  and cannot be powered wit  the PC if using the Ara 240 (Ara2-M2-16G-GT module)
 - A separate USB-C to USB-C **data cable** will be required to connect the arm to the FRDM-IMX95.
 The USB-C to USB-C cable that comes with FRDM-IMX95 can be used instead depending on what power cable you connect to it.
-- A webcam stand like this
-[InnoGear Webcam Stand](https://www.amazon.com/InnoGear-Webcam-Flexible-Gooseneck-Logitech/dp/B08M5ZGL9R/) or similar,
-depending on your desk setup, pick an ideal stand to place and keep the camera in optimal view of the desk.
-- If your desk surface is not smooth, packing tape can be applied to the desk below the 
-arm's base suction cup to help hold the arm firmly in place. This way we avoid invalidating calibration
-or causing the suction pump to fail to pick up a tile.
 
 # Features
 - The camera finds the tiles on the desk and a small ML network reads each tile's letter.
 - The arm picks up a tile and sets it down where a word needs it, turned the right way up.
-- A Qwen 2.5 7B Instruct model can run on Ara240 as an agent. 
-The user can instruct the aget to place tiles and come up with words. 
+- A Qwen 2.5 7B Instruct model can run on Arduino VENTUNO Q or NXP Ara240 as an agent. 
+The user can instruct the aget to place tiles and come up with words.
 - The LLM is assisted with a words vector database RAG approach, to help guess words, or answer 
 questions with words based on tiles placed on the desk.
 - A calibration web app - run once per setup.
@@ -52,6 +83,16 @@ questions with words based on tiles placed on the desk.
 
 
 # Board Setup
+## Arduino VENTUNO Q
+Follow the instructions in the [Arduino VENTUNO Q documentation](https://docs.arduino.cc/tutorials/ventuno-q/user-manual/)
+to set up the board for the first time. 
+
+When prompted to update the board Ubuntu software, do not update it.
+
+The password you choose will be used to log in to the board over SSH and run superuser (sudo) commands when running
+the installer script.
+
+## NXP FRDM-IMX95
 
 Download LF_v6.18.37-2.1.0_MX95 from the
 [NXP Embedded Linux for i.MX Applications Processors](https://www.nxp.com/design/design-center/software/embedded-software/i-mx-software/embedded-linux-for-i-mx-applications-processors:IMXLINUX)
@@ -160,7 +201,8 @@ Feedback and adjustments:
 - Choose a different *Reader Position* to orient placed in desired orientation.
 - Adjust *Tile Offset* if the arm tends to not pick up the tiles correctly.
 
-If you have the ARA2-M2-16G-GT board connected to the IMX95, you can use the Chat page to challenge the agent to find words,
+If you have the Arduino VENTUNO Q or the  ARA2-M2-16G-GT board connected to the IMX95, 
+you can use the Chat page to challenge the agent to find words,
 describe them and place them on the desk. A word library is included to help the agent find words that can be spelled.
 The agent can also interpret what you need done like:
 - Word with specific number of letters: "A 7-letter word".

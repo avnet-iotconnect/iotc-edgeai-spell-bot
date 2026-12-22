@@ -1,8 +1,8 @@
-# What both apps need from pip, on the board: into a venv made with --system-site-packages (install.sh does it).
-# A PC takes requirements-pc.txt, which adds what the board's image brings.
+# What both apps need from pip, on the FRDM-IMX95: into a venv made with --system-site-packages (install.sh does it).
+# A PC or an Ubuntu board (the Arduino VENTUNO Q) takes requirements-pc.txt, which adds what the i.MX image brings.
 #
-# From the board's image, not pip, so not installed: the versions in LF_v6.18.37-2.1.0, for reference. A later
-# image's may differ; run.sh and calibrate.sh stop if one is missing.
+# From the i.MX image, not pip, so not installed: the versions in LF_v6.18.37-2.1.0, for reference. A later
+# image's may differ; run.sh stops if one is missing.
 # numpy==2.4.3
 # opencv==4.13.0              cv2, built with GStreamer
 # tflite_runtime==2.19.0      the letter reader's interpreter
@@ -26,4 +26,5 @@ openai==2.52.0
 # model2vec reads it, with tokenizers and safetensors; huggingface-hub at the version it was tried with, whose `hf`
 # fetches the model (scripts/install.sh) and finds it in the cache.
 model2vec==0.10.0
+tokenizers==0.23.3          # 1.0 took out Tokenizer.get_vocab(), which model2vec 0.10 calls
 huggingface-hub==1.33.0

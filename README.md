@@ -25,6 +25,8 @@ for LLM chat functionality.
 
 ## Recommended Additional Hardware and Tools
 
+- [NXP FRDM-IMX95](https://www.avnet.com/americas/product/nxp/frdm-imx95/evolve-122131125/)
+
 - A dedicated USB-C **fast** phone charger or equivalent to power the NXP board.
 - A separate USB-C to USB-C **data cable** will be required to connect the arm to the FRDM-IMX95.
 The USB-C to USB-C cable that comes with FRDM-IMX95 can be used instead depending on what power cable you connect to it.

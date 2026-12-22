@@ -7,7 +7,8 @@
 set -e
 cd "$(dirname "$(readlink -f "$0")")/.."
 
-if [ "$(uname -m)" = aarch64 ]; then
+# The i.MX image brings numpy, cv2 and tflite_runtime; on a PC and on Ubuntu boards (the VENTUNO Q) pip does.
+if grep -qs fsl,imx95 /proc/device-tree/compatible; then
   python3 -m pip install -r src/requirements.txt
 else
   python3 -m pip install -r src/requirements-pc.txt

@@ -11,6 +11,12 @@ language model. It has two parts:
 `--no-webapp` leaves the pages out, `--no-iotc` the cloud. `src/main.py`'s docstring has the layout, the one-way
 imports between the parts, and every thread.
 
+It runs on the FRDM-IMX95, as root, and on the Arduino VENTUNO Q (Ubuntu), as the user. One package serves both:
+`install.sh` tells them apart by the device tree and the OS, and does the system part each needs, the arm's USB
+driver on the i.MX, Ubuntu's packages through sudo on the VENTUNO Q (`scripts/install-ubuntu.sh`). From there it
+is the same, but for pip (the i.MX image brings numpy, cv2 and tflite_runtime), the CPU governor (set only as
+root) and the H.264 encoder's settings (`src/applib/stream.py`).
+
 Things that are not obvious from the code layout:
 
 - Both parts drive the arm through one thread (`applib/worker.py`), one command at a time, whichever asks; RESET on
@@ -72,8 +78,9 @@ The console takes the same commands as text: `place TEAM`, `find cube`, `reader 
 | `web/`             | the pages: HTML, scripts, styles, and each page's `help.md`                             |
 | `config/`          | per rig, not in git: [`config/README.md`](config/README.md)                             |
 | `files/`           | the letter reader (`letters.tflite`), the word lists, the device template, and          |
-|                    | `ch341/<uname -r>/ch341.ko`, the arm's USB serial driver for that board image           |
+|                    | `ch341/<uname -r>/ch341.ko`, the arm's USB serial driver for that i.MX image            |
 | `training/`        | how the letter reader and the word lists are made                                       |
-| `scripts/`         | install, the boot service, the USB driver; `package.sh` makes `tiles.tgz`, without      |
+| `scripts/`         | install, Ubuntu's packages, the boot service, the i.MX's USB driver; `package.sh` makes |
+|                    | `tiles.tgz`, for either board, without                                                  |
 |                    | `config/`, so a newer package unpacked over the old keeps the calibration and identity  |
 | `connector/`       | the Ara240's model: NXP's connector, installed and run by its scripts                   |

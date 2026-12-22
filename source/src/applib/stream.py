@@ -10,24 +10,22 @@
     tee -> valve -> [jpegdec] -> scale -> overlay -+-> hardware H.264 ------------> access units
                                                    +-> I420 -> x264 (PyAV) -------> access units
 
-The branch is closed at its valve while nobody watches, so nothing is decoded,
-scaled or encoded for nobody; its sink does not hold the pipeline up for a first
-frame (`async=false`), which a closed valve never lets through. The overlay is the `overlay.stream` layer, laid
-over each frame by GStreamer's `overlaycomposition`; Python redraws it only when
-what it shows changes. H.264 comes from the board's hardware encoder when
-GStreamer has one (`v4l2h264enc`, the i.MX95's, as the property-alarm reference
-uses it); else libx264 in PyAV, at its fastest preset, once per frame whoever
-watches. Constrained Baseline, every viewer's decoder takes it, with a keyframe
-every two seconds and whenever a viewer joins or falls behind.
+The branch is closed at its valve while nobody watches, so nothing is decoded, scaled or encoded for nobody; its
+sink does not hold the pipeline up for a first frame (`async=false`), which a closed valve never lets through. The
+overlay is the `overlay.stream` layer, laid over each frame by GStreamer's `overlaycomposition`; Python redraws it
+only when what it shows changes. H.264 comes from the board's hardware encoder when GStreamer has one
+(`v4l2h264enc`: the i.MX95's, as the property-alarm reference uses it, or Qualcomm's on the VENTUNO Q, set up its
+own way); else libx264 in PyAV, at its fastest preset, once per frame whoever watches. Constrained Baseline, every
+viewer's decoder takes it, with a keyframe every two seconds and whenever a viewer joins or falls behind.
 
-The stream's size is the camera's picture made as large as H.264 level 3.1
-holds, 3600 macroblocks, 1280 x 720 at 16:9: a viewer's decoder may be held to
-that level.
+The stream's size is the camera's picture made as large as H.264 level 3.1 holds, 3600 macroblocks, 1280 x 720 at
+16:9: a viewer's decoder may be held to that level.
 """
 
 from __future__ import annotations
 
 from fractions import Fraction
+from pathlib import Path
 from typing import Callable, Optional, Tuple
 
 import av
@@ -50,8 +48,14 @@ BITRATE_BPS = 1_500_000
 # wire, in more RTP packets than aiortc's own receiver holds for a frame.
 FRAME_MOST_S = 0.4
 HARDWARE_ENCODER = "v4l2h264enc"
-# The hardware encoder's controls: profile 4 is Constrained Baseline.
-HARDWARE_CONTROLS = "controls,h264_profile=4,video_bitrate={bitrate},h264_i_frame_period={period}"
+# The hardware encoder as the i.MX95's takes its settings: as controls, profile 4 being Constrained Baseline.
+IMX_ENCODER = (f'{HARDWARE_ENCODER} name=stream_encoder '
+               'extra-controls="controls,h264_profile=4,video_bitrate={bitrate},h264_i_frame_period={period}"')
+# Qualcomm's (the VENTUNO Q's) ignores the profile and keyframe period controls without a word (Baseline at level
+# 1.0, one keyframe in 36 frames): its keyframe period is the GOP size, and the profile and level go in caps after it.
+QUALCOMM_ENCODER = (f'{HARDWARE_ENCODER} name=stream_encoder '
+                    'extra-controls="controls,video_bitrate={bitrate},video_gop_size={period}" ! '
+                    'video/x-h264,profile=constrained-baseline,level=(string)3.1')
 
 
 def stream_size(frame_size: Tuple[int, int]) -> Tuple[int, int]:
@@ -67,6 +71,14 @@ def stream_size(frame_size: Tuple[int, int]) -> Tuple[int, int]:
 
 def has_hardware_encoder() -> bool:
     return all(Gst.ElementFactory.find(name) for name in (HARDWARE_ENCODER, "h264parse"))
+
+
+def is_qualcomm() -> bool:
+    """Whether the board's SoC is Qualcomm's, by its device tree; False on a PC."""
+    try:
+        return b"qcom," in Path("/proc/device-tree/compatible").read_bytes()
+    except OSError:
+        return False
 
 
 class Stream:
@@ -108,9 +120,10 @@ class Stream:
                  + ("jpegdec ! " if mode.fourcc == "MJPG" else "")
                  + "videoscale add-borders=false ! videoconvert ! ")
         if self.is_hardware:
-            controls = HARDWARE_CONTROLS.format(bitrate=BITRATE_BPS, period=KEYFRAME_S * VIEW_FPS)
+            encoder = (QUALCOMM_ENCODER if is_qualcomm() else IMX_ENCODER).format(bitrate=BITRATE_BPS,
+                                                                                  period=KEYFRAME_S * VIEW_FPS)
             return (f"{start}video/x-raw,width={width},height={height} ! overlaycomposition name=stream_overlay ! "
-                    f"{HARDWARE_ENCODER} name=stream_encoder extra-controls=\"{controls}\" ! "
+                    f"{encoder} ! "
                     "h264parse config-interval=-1 ! video/x-h264,stream-format=byte-stream,alignment=au ! "
                     "appsink name=stream_sink emit-signals=true max-buffers=2 drop=true sync=false async=false")
         return (f"{start}video/x-raw,format=I420,width={width},height={height} ! "

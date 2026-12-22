@@ -17,9 +17,10 @@ without one, the bar alone. Along the bottom, a bar. Left, the arm: what it is
 doing, for a command or a page, and for how long, green; why it cannot be used,
 red; or ready, with the tiles last seen and when. Right, only what is worth
 seeing on a stream someone is already watching: the cloud when it is not
-online -- commands cannot come -- and the language model on the Ara240, if
-there is one: loading, not running, ready. While the model answers a request, a
-line over the bar: the request, what the model is doing, how long it has taken.
+online -- commands cannot come -- and the language model, named by where it
+runs (the Ara240, the NPU), if there is one: loading, not running, ready. While
+the model answers a request, a line over the bar: the request, what the model is
+doing, how long it has taken.
 
 Over the bar, the latest answer, yellow, or red when the command was refused or
 failed: up to three lines, for longer the longer it is, a newer one in its place.
@@ -38,7 +39,7 @@ from typing import Callable, List, Optional, Tuple
 
 import numpy as np
 
-from applib.agent.connector import FAILED, LOADING, READY, STOPPED, WAITING
+from applib.agent.source import FAILED, LOADING, READY, STOPPED, WAITING
 from applib.camera.fit import CameraFit
 from applib.camera.store import CameraFile
 from applib.redcube import NOTCH_MM
@@ -149,7 +150,8 @@ class StreamOverlay:
             if len(request) > REQUEST_CHARS:
                 request = request[:REQUEST_CHARS - 3].rstrip() + "..."
             color = ORANGE if thinking["doing"] == "Stopping" else AGENT
-            rows.append(([(f'Ara240: "{request}"   {_ascii(thinking["doing"])}   {thinking["seconds"]} s', color)],
+            device = activity["model"]["device"]
+            rows.append(([(f'{device}: "{request}"   {_ascii(thinking["doing"])}   {thinking["seconds"]} s', color)],
                          []))
         right = [(self.cloud, ORANGE)] if self.cloud else []
         if activity and not thinking:
@@ -229,19 +231,19 @@ class StreamOverlay:
 
 def _model_state(status: dict) -> List[Tuple[str, tuple]]:
     """The model's state, when there is one to say: nothing while it is looked for or where it is not installed."""
-    state = status["state"]
+    state, device = status["state"], status["device"]
     if state == READY:
-        return [("Ara240 ready", MUTED)]
+        return [(f"{device} ready", MUTED)]
     if state == LOADING:
         left = max(0, int(status["typical_s"] - (time.time() - status["since"]))) if status["since"] else 0
-        return [(f"Ara240 loading the model, ~{left // 60 + 1} min" if left else "Ara240 loading, nearly done",
-                 YELLOW)]
+        when = f"~{left // 60 + 1} min" if left >= 60 else f"~{left} s" if left else "nearly done"
+        return [(f"{device} loading the model, {when}", YELLOW)]
     if state == WAITING:
-        return [("Ara240 waiting for its service", YELLOW)]
+        return [(f"{device} waiting for its service", YELLOW)]
     if state == STOPPED:
-        return [("Ara240 model not running", ORANGE)]
+        return [(f"{device} model not running", ORANGE)]
     if state == FAILED:
-        return [("Ara240 not answering", RED)]
+        return [(f"{device} not answering", RED)]
     return []
 
 

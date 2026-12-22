@@ -12,6 +12,8 @@ packages=(
   gir1.2-gst-plugins-base-1.0
   gstreamer1.0-plugins-good      # v4l2src, jpegdec, v4l2h264enc: the camera and the board's H.264 encoder
   gstreamer1.0-plugins-bad       # h264parse: without it the stream is encoded by x264 instead
+  ocl-icd-libopencl1             # libOpenCL.so.1, which llama.cpp's release build is linked against (../llm/)
+  qcom-fastrpc-dev               # libcdsprpc.so, by which llama.cpp reaches the NPU
 )
 
 missing=()

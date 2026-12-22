@@ -1,4 +1,4 @@
-"""The Chat page: a request to the language model on the Ara240, which finds a word of the tiles and sets it down.
+"""The Chat page: a request to the board's language model, which finds a word of the tiles and sets it down.
 
 | module | what it owns                                                                             |
 | ------ | ---------------------------------------------------------------------------------------- |

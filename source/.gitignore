@@ -14,5 +14,11 @@ venv/
 # The connector's log (connector/run.sh).
 connector/server.log
 
+# The NPU's language model, fetched by llm/install.sh, and its server's log.
+llm/llama-b*/
+llm/llama.cpp
+llm/models/
+llm/server.log
+
 # A training run's best epoch, removed when it finishes (training/letters/train.py).
 training/letters/letters.keras

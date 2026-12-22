@@ -7,8 +7,10 @@
 # the start, for what comes from Ubuntu's packages; the rest is yours.
 #
 # Again after unpacking a newer package over it: config/ -- the calibration, the device's identity -- is not in the
-# package and stays. Then ./run.sh. With an Ara240 in the i.MX, its language model too (connector/), started at
-# every boot; without one, that is left out, and connector/install.sh adds it once the card is in.
+# package and stays, and neither is the language model, checked rather than fetched again. Then ./run.sh.
+# The language model: on the VENTUNO Q, llama.cpp and its model on the NPU (llm/), which the demo starts itself; on
+# the i.MX with an Ara240, the card's (connector/), started at every boot; without one, that is left out, and
+# connector/install.sh adds it once the card is in.
 set -e
 cd "$(dirname "$(readlink -f "$0")")"
 
@@ -43,7 +45,8 @@ deactivate
 
 if [ $board = ubuntu ]; then
   echo
-  echo "The language model is not installed on this board yet: the agent command and the Chat page stay off."
+  echo "The language model for the agent command and the Chat page, on the NPU (llm/): 4.5 GB, minutes."
+  llm/install.sh
 elif grep -qx 0x1e58 /sys/bus/pci/devices/*/vendor; then       # the Ara240, on PCIe
   echo
   echo "An Ara240 is in the board: installing its language model (connector/)."

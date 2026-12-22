@@ -15,7 +15,7 @@ What flows each way:
 
     D2C   every 10 s, and at once when a command asks: sdk_version, version, and
           the tiles' letters and those in trouble (`tilework.TileWork.summary()`);
-          `agent_status`, where the language model is (`applib/agent/connector.py`);
+          `agent_status`, where the language model is (`applib/agent/source.py`);
           and once, when there is one, `answer`: the model's answer to `agent`, or
           what became of the word it set down
     C2D   the device template's commands (`files/device-template.json`), each

@@ -25,7 +25,6 @@ The stream's size is the camera's picture made as large as H.264 level 3.1 holds
 from __future__ import annotations
 
 from fractions import Fraction
-from pathlib import Path
 from typing import Callable, Optional, Tuple
 
 import av
@@ -36,6 +35,7 @@ gi.require_version("Gst", "1.0")
 gi.require_version("GstVideo", "1.0")
 from gi.repository import Gst, GstVideo  # noqa: E402  (gi wants the version first)
 
+from .board import is_qualcomm  # noqa: E402
 from .camera.devices import Mode  # noqa: E402
 from .camera.feed import VIEW_FPS  # noqa: E402
 from .overlay.canvas import Layer  # noqa: E402
@@ -71,14 +71,6 @@ def stream_size(frame_size: Tuple[int, int]) -> Tuple[int, int]:
 
 def has_hardware_encoder() -> bool:
     return all(Gst.ElementFactory.find(name) for name in (HARDWARE_ENCODER, "h264parse"))
-
-
-def is_qualcomm() -> bool:
-    """Whether the board's SoC is Qualcomm's, by its device tree; False on a PC."""
-    try:
-        return b"qcom," in Path("/proc/device-tree/compatible").read_bytes()
-    except OSError:
-        return False
 
 
 class Stream:

@@ -1,5 +1,5 @@
 """The calibration web app: one page per calibration, each a tab -- the desk first, then the camera; then the tests,
-the tiles, and the chat with the language model on the Ara240 about them -- served from `main.py`, beside the
+the tiles, and the chat with the board's language model about them -- served from `main.py`, beside the
 /IOTCONNECT app, on the same arm, camera, tiles and model:
 
     pages = serve(host, port, worker, feed, work, settings, cube, agent)    # on a thread of its own

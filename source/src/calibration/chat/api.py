@@ -1,4 +1,4 @@
-"""The Chat page's requests: a request put to the language model on the Ara240, which finds a word of the tiles and
+"""The Chat page's requests: a request put to the board's language model, which finds a word of the tiles and
 has the arm set it down; stopping it; a new visitor; what went to and from the model for an answer.
 
 The model, its tools and the conversation are `applib/agent`, as the /IOTCONNECT app's `agent` command has them. The
@@ -29,7 +29,7 @@ from calibration.tiles.api import TilesSession
 
 MAX_TEXT = 300              # a request's characters at most: a sentence or two
 OFF = {"model": {"state": "off", "detail": "strands-agents is not installed (src/requirements.txt)", "since": None,
-                 "elapsed_s": None, "typical_s": 0, "name": "the language model"},
+                 "elapsed_s": None, "typical_s": 0, "name": "the language model", "device": ""},
        "messages": [], "thinking": None, "placing": ""}
 
 

@@ -58,8 +58,8 @@ GIVING = re.compile(r"\b(?:spell|write|place|put|set|lay|make|show)\b", re.IGNOR
 
 def is_word_given(request: str) -> bool:
     """Whether the request asks to spell or set down a word of its own -- "spell AvnetDemo", "place HORSE" -- and not
-    for one: the model took "a fruit" for the word FRUIT."""
-    return GIVING.search(request) is not None
+    for one: the model took "a fruit" for the word FRUIT. Not "a word, but don't place tiles": the model made one up."""
+    return GIVING.search(REFUSED.sub(" ", request)) is not None
 
 
 ANOTHER = re.compile(r"\b(?:another|one more|again|else|next one)\b", re.IGNORECASE)

@@ -17,7 +17,7 @@ so the handlers below, read top to bottom, are the whole behavior of the app:
   the cup over it; the stream shows the cube until the next detect or place.
 - `reader-location [back|front|left|right]`: where the person reading the word
   stands, kept in `config/appcfg.json`; without one, where they stand now.
-- `agent SENTENCE`: the sentence to the language model on the Ara240
+- `agent SENTENCE`: the sentence to the board's language model
   (`applib/agent`), whose tools are these handlers -- `detect`, and `place`,
   which it starts on a thread of its own and does not wait for -- and the
   letters as last seen (`agent_desk()`). Not on the arm's worker, as its tools
@@ -77,7 +77,7 @@ class TilesApp:
         self.camera_file = camera_file  # config/camera.json, the calibration
         self.overlay = overlay          # what the stream shows over the picture
         self.telemetry = telemetry      # written here, sent by iotc.py
-        self.agent: Optional["AgentService"] = None     # the language model on the Ara240, set_agent()
+        self.agent: Optional["AgentService"] = None     # the board's language model, set_agent()
         self._handlers = {
             commands.DETECT: self._detect,
             commands.PLACE: self._place,

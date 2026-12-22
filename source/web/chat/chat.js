@@ -1,4 +1,4 @@
-// The Chat page: a request to the language model on the board's Ara240 -- "go", "a 5-letter word", "a farm animal",
+// The Chat page: a request to the board's language model -- "go", "a 5-letter word", "a farm animal",
 // "spell AVNET", "place it" -- which reads what it wants; code finds the word in the tiles -- the longest, or for a
 // clue those nearest it in meaning, the model choosing among them -- and the arm sets it down.
 //
@@ -8,9 +8,9 @@
 // On the right, the conversation: each request, the steps as they happen -- the words weighed, the one chosen filled
 // -- and the model's answer, with what it took: seconds, model calls, tokens read and written; under it, what went to
 // and from the model, as text to copy. A word set down, or not, is said when the arm is done. The model is told what
-// happened before in a line, never the conversation itself: NEW VISITOR starts both again. The model takes minutes to
-// load after the board starts; its pill says how far it has got, and the box waits for it. One request at a time:
-// STOP cuts it short; RESET stops the arm.
+// happened before in a line, never the conversation itself: NEW VISITOR starts both again. The model takes seconds
+// (the NPU) to minutes (the Ara240) to load; its pill says how far it has got, and the box waits for it. One request
+// at a time: STOP cuts it short; RESET stops the arm.
 
 import { $, api, fmt, mountHeader, report, setText, showHeader, startPolling } from '/common/page.js';
 import { PictureLayer } from '/common/layer.js';
@@ -21,7 +21,7 @@ const FEED_NOTES = { idle: 'starting the camera…', starting: 'starting the cam
 const FEED_BADGES = { live: '● LIVE', failed: 'NO CAMERA' };
 const SUGGESTIONS = ['Go!', 'A 5-letter word', 'A farm animal', "A word, but don't place it", 'Place it'];
 const MODEL_WORDS = {
-  ready: 'ready', loading: 'loading', waiting: 'waiting for the Ara240', stopped: 'not running',
+  ready: 'ready', loading: 'loading', waiting: 'waiting for its service', stopped: 'not running',
   'not installed': 'not installed', failed: 'not answering', checking: 'looking for it', off: 'off',
 };
 const MODEL_PILLS = { ready: 'ready', loading: 'connecting', waiting: 'connecting', checking: 'connecting', failed: 'failed' };
@@ -154,7 +154,7 @@ function renderModel() {
   const pill = $('model');
   let said = `${model.name} · ${MODEL_WORDS[model.state] || model.state}`;
   if (model.state === 'loading' && model.elapsed_s !== null) {
-    said = `loading onto the Ara240 · ${clock(model.elapsed_s)} of about ${clock(model.typical_s)}`;
+    said = `loading onto the ${model.device} · ${clock(model.elapsed_s)} of about ${clock(model.typical_s)}`;
   }
   if (isThinking()) said = `${model.name} · answering`;
   pill.className = `pill ${isThinking() ? 'busy' : MODEL_PILLS[model.state] || 'off'}`;
@@ -318,10 +318,10 @@ function renderAsk() {
 
 function unreadyNote(model) {
   if (model.state === 'not installed') {
-    return 'The language model is not installed. With an Ara240 in the board, run install.sh again.';
+    return `The language model is not installed: ${model.detail}.`;
   }
-  if (model.state === 'stopped') return 'The language model is installed but not running: connector/run.sh starts it.';
-  if (model.state === 'loading') return 'The model takes a few minutes to load after the board starts.';
+  if (model.state === 'stopped') return `The language model is installed but not running: ${model.detail}.`;
+  if (model.state === 'loading') return `The model takes about ${clock(model.typical_s)} to load as the demo starts.`;
   return model.detail ? `${model.detail[0].toUpperCase()}${model.detail.slice(1)}.` : '';
 }
 

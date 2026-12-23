@@ -6,8 +6,8 @@ console (`console.py`), and whatever comes next -- speech. A source that
 already has the verb and its argument, as C2D does, builds a `Command` and calls
 `submit_command()`; one that has a line of text calls `submit()` and has it
 parsed. Both end in the same handler and the same `CommandResult`. One command
-comes back the other way: `agent` hands a sentence to the language model on the
-Ara240, whose tools run commands of their own straight through the app's handler
+comes back the other way: `agent` hands a sentence to the board's language
+model, whose tools run commands of their own straight through the app's handler
 (`applib/agent`, `app.py`'s `agent_desk()`), not through here.
 
 A handler returns the sentence to answer with, or raises `CommandError` with the
@@ -35,7 +35,7 @@ DETECT = "detect"
 PLACE = "place"
 FIND_CUBE = "find-cube"
 READER_LOCATION = "reader-location"
-AGENT = "agent"             # a sentence for the language model on the Ara240
+AGENT = "agent"             # a sentence for the board's language model
 STOP = "stop"               # what runs cut short, the arm home: the calibration pages' RESET
 VERBS = (DETECT, PLACE, FIND_CUBE, READER_LOCATION, AGENT, STOP)
 

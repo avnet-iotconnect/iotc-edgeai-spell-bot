@@ -12,8 +12,9 @@ Commands, from the device's Commands tab in /IOTCONNECT or typed at the console:
     place TEAM              detect, then set those letters down along the dropoff arc for the reader
     find-cube               find the red cube and bring the cup over it
     reader-location left    where the person reading the words stands: back, front, left or right
-    agent SENTENCE          the sentence to the language model on the Ara240, which may run the commands above;
-                            its answer is the `answer` telemetry. Needs connector/ (connector/install.sh)
+    agent SENTENCE          the sentence to the language model, which may run the commands above; its answer is
+                            the `answer` telemetry. On the Arduino VENTUNO Q the NPU's: llm/, which the app starts
+                            itself; on the FRDM-IMX95 the Ara240's: connector/, a service of its own
     stop                    the model's request and the arm's work cut short; the cup lets go, lifts and goes home
 
 The pages calibrate the desk and the camera and try them (`calibration/`); the
@@ -46,7 +47,7 @@ The threads:
     webrtc     asyncio: the signaling channel, every viewer                      applib/webrtc.py
     iotc       the telemetry publisher, and paho's own MQTT thread          applib/iotc.py
     command    two: each waits for the arm's worker (app/app.py)            applib/commands.py
-    connector  where the language model is: installed, loading, ready        applib/agent/connector.py
+    model      where the language model is: installed, loading, ready        applib/agent/source.py
     agent      a request answered, and a word the model chose set down       applib/agent/service.py
     main       the console, or a wait for Ctrl-C
 """
@@ -61,7 +62,7 @@ from maxarm import MaxArm
 from maxarm.spaces import CONFIG_DIR
 
 from app.app import TilesApp
-from applib import agent, iotc, webrtc
+from applib import agent, board, iotc, webrtc
 from applib.camera.feed import Feed
 from applib.camera.store import CameraFile
 from applib.commands import CommandService
@@ -132,7 +133,7 @@ def main() -> int:
     except KeyboardInterrupt:
         print("\nstopping: holding the arm where it is, and closing the port", flush=True)
     finally:
-        shut_down(worker, feed, service, streamer, cloud)
+        shut_down(worker, feed, service, streamer, cloud, model)
     return 0
 
 
@@ -167,9 +168,9 @@ def build_streamer(overlay: StreamOverlay, feed: Feed):
 
 
 def build_agent(app: TilesApp, telemetry: TelemetryState, overlay: StreamOverlay):
-    """The language model on the Ara240, the Chat page's and the `agent` command's; or None without strands-agents.
-    Nothing is waited for here: the connector is optional and loads its model for minutes; its own thread watches
-    it, and says so as it changes."""
+    """The language model, the Chat page's and the `agent` command's: the Ara240's on the i.MX, llama.cpp's on the
+    NPU elsewhere (the VENTUNO Q); or None without strands-agents. Nothing is waited for here: the model is optional
+    and takes seconds to minutes to load; its own thread watches it, and says so as it changes."""
     if not agent.IS_STRANDS_AVAILABLE:
         print("agent      : off, strands-agents is not installed (src/requirements.txt)", flush=True)
         telemetry.set(agent_status="off")
@@ -184,7 +185,8 @@ def build_agent(app: TilesApp, telemetry: TelemetryState, overlay: StreamOverlay
         telemetry.set_once(answer=text)
         overlay.show_answer(text, is_ok)
 
-    service = agent.AgentService(agent.AraConnector(on_change=on_change), app.agent_desk(), on_say=on_say)
+    source = agent.AraConnector(on_change) if board.is_imx() else agent.LlamaServer(on_change)
+    service = agent.AgentService(source, app.agent_desk(), on_say=on_say)
     overlay.watch_agent(service.activity)
     return service
 
@@ -195,7 +197,7 @@ def build_cloud(service: CommandService, telemetry: TelemetryState, overlay: Str
                            on_status=overlay.set_cloud_status)
 
 
-def shut_down(worker: Worker, feed: Feed, service: CommandService, streamer, cloud) -> None:
+def shut_down(worker: Worker, feed: Feed, service: CommandService, streamer, cloud, model) -> None:
     """Everything stopped in turn; the arm held where it is and, once no command uses it, its port closed."""
     worker.shutdown()
     if cloud is not None:
@@ -203,6 +205,8 @@ def shut_down(worker: Worker, feed: Feed, service: CommandService, streamer, clo
     if streamer is not None:
         streamer.stop()
     service.stop()
+    if model is not None:
+        model.close()
     feed.close()
 
 

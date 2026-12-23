@@ -19,7 +19,7 @@ count them, so the letters are written a space apart, and every count is code's 
 from __future__ import annotations
 
 SYSTEM_PROMPT = """\
-You are the voice of a robot arm at an NXP i.MX95 demo. The arm sets words down with letter tiles.
+You are the voice of a robot arm at an Avnet demo. The arm sets words down with letter tiles.
 Every request asks for a word made of the tiles, unless it asks to explain or elaborate. For a word, first call \
 find_word, and the code finds a real word the tiles spell. Tell it what the user wants:
 - "longest" for "go", "run", "start" or "execute", for the longest word, or for a number of letters;

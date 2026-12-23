@@ -1,7 +1,7 @@
 # The tiles demo: how the code fits together
 
-One program, `src/main.py`, started by `run.sh`, drives one arm, one camera and, if the board has an Ara240, one
-language model. It has two parts:
+One program, `src/main.py`, started by `run.sh`, drives one arm, one camera and one language model: on the Arduino
+VENTUNO Q its NPU's, on the FRDM-IMX95 an Ara240's, if the board has one. It has two parts:
 
 - **The calibration pages** (`src/calibration/`, their files in `web/`, port 8080) set the camera up and try the
   result: Desk, to get to know the arm, then Camera, Fine Tune, Tiles and Chat.
@@ -10,6 +10,12 @@ language model. It has two parts:
 
 `--no-webapp` leaves the pages out, `--no-iotc` the cloud. `src/main.py`'s docstring has the layout, the one-way
 imports between the parts, and every thread.
+
+It runs on the FRDM-IMX95, as root, and on the Arduino VENTUNO Q (Ubuntu), as the user. One package serves both:
+`install.sh` tells them apart by the device tree and the OS, and does the system part each needs, the arm's USB
+driver on the i.MX, Ubuntu's packages through sudo on the VENTUNO Q (`scripts/install-ubuntu.sh`). From there it
+is the same, but for pip (the i.MX image brings numpy, cv2 and tflite_runtime), the CPU governor (set only as
+root), the H.264 encoder's settings (`src/applib/stream.py`) and the language model's server (below).
 
 Things that are not obvious from the code layout:
 
@@ -30,12 +36,20 @@ Things that are not obvious from the code layout:
 
 ## The language model
 
-Optional: without an Ara240 the demo runs as before, and `agent` and the Chat page say where the model is. The model,
-Qwen2.5-7B-Instruct, runs on the Ara240 behind NXP's eIQ AAF Connector, an OpenAI-style endpoint on the board only;
-`connector/` installs, patches and runs it. The model only reads what a request wants. Code finds the words the tiles
-spell, in `files/words-en.tsv`: the longest, or for a clue those WordNet ties to it (`files/words-wordnet.tsv`) and
-those a small embedding model on the CPU finds nearest in meaning, and the model picks one. Both word files are made
-by `training/words/make-words.py`.
+Qwen2.5-7B-Instruct, behind an OpenAI-style endpoint on the board only, a process of its own beside the app:
+
+- **On the Arduino VENTUNO Q**, llama.cpp's release build for Snapdragon on the NPU, the model quantized Q4_0 (`llm/`).
+  `install.sh` fetches both, 4.5 GB; the app starts the server as it starts, ready in ~20 s, and stops it as it
+  stops. Stop the app with Ctrl-C or SIGTERM, never `kill -9`: a server killed or crashed keeps its NPU memory
+  until the board restarts, and the model does not load again until then (`llm/run.sh`).
+- **On the FRDM-IMX95**, optional: on an Ara240 behind NXP's eIQ AAF Connector, which `connector/` installs, patches
+  and runs as a service, minutes to load. Without an Ara240 the demo runs as before.
+
+Either way, until the model is ready `agent` and the Chat page say where it is (`src/applib/agent/source.py`). The
+model only reads what a request wants. Code finds the words the tiles spell, in `files/words-en.tsv`: the longest,
+or for a clue those WordNet ties to it (`files/words-wordnet.tsv`) and those a small embedding model on the CPU finds
+nearest in meaning, and the model picks one. Both word files are made by `training/words/make-words.py`.
+`agenttools/agent-check.py` puts requests to the model on fixed letters, nothing moved.
 
 ## Commands and telemetry
 
@@ -72,8 +86,11 @@ The console takes the same commands as text: `place TEAM`, `find cube`, `reader 
 | `web/`             | the pages: HTML, scripts, styles, and each page's `help.md`                             |
 | `config/`          | per rig, not in git: [`config/README.md`](config/README.md)                             |
 | `files/`           | the letter reader (`letters.tflite`), the word lists, the device template, and          |
-|                    | `ch341/<uname -r>/ch341.ko`, the arm's USB serial driver for that board image           |
+|                    | `ch341/<uname -r>/ch341.ko`, the arm's USB serial driver for that i.MX image            |
 | `training/`        | how the letter reader and the word lists are made                                       |
-| `scripts/`         | install, the boot service, the USB driver; `package.sh` makes `tiles.tgz`, without      |
+| `scripts/`         | install, Ubuntu's packages, the boot service, the i.MX's USB driver; `package.sh` makes |
+|                    | `tiles.tgz`, for either board, without                                                  |
 |                    | `config/`, so a newer package unpacked over the old keeps the calibration and identity  |
-| `connector/`       | the Ara240's model: NXP's connector, installed and run by its scripts                   |
+| `llm/`             | the VENTUNO Q's model: llama.cpp and Qwen2.5-7B fetched, and the server's command line  |
+| `connector/`       | the i.MX's Ara240 model: NXP's connector, installed and run by its scripts              |
+| `agenttools/`      | not in the package: `agent-check.py`, requests to the model with nothing moved          |

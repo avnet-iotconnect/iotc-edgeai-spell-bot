@@ -1,13 +1,16 @@
-"""The language model on the Ara240, and what it may do with the tiles: both apps' -- the /IOTCONNECT app's `agent`
-command and the calibration app's Chat page.
+"""The language model, and what it may do with the tiles: both apps' -- the /IOTCONNECT app's `agent` command and
+the calibration app's Chat page. The model is the board's: on the FRDM-IMX95 the Ara240's, on the Arduino VENTUNO Q
+the NPU's.
 
-    source = AraConnector(on_change=...)
+    source = LlamaServer(on_change=...)     # or AraConnector: main.py picks by the board
     agent = AgentService(source, Desk(seen=..., detect=..., check=word_check(work, settings), place=...))
 
 | module       | what it owns                                                                            |
 | ------------ | --------------------------------------------------------------------------------------- |
 | `service`    | `AgentService`: a request answered by the model, the tiles its tools                    |
-| `connector`  | where the model is -- the Ara240's connector -- how far it has got, and its sampling    |
+| `source`     | where the model is, how far it has got, and its sampling: what every board's has        |
+| `connector`  | the Ara240's model, behind NXP's connector, on the FRDM-IMX95                           |
+| `llama`      | the NPU's model, llama.cpp's server, on the Arduino VENTUNO Q: started by the app       |
 | `prompt`     | what the model is told: the system prompt, and the message each request becomes        |
 | `finder`     | the word a request asks for: the user's own, the longest, or one for a clue             |
 | `dictionary` | which words there are, which the tiles spell, which are near a clue: meaning, WordNet  |
@@ -22,9 +25,11 @@ model2vec is needed for words found by meaning alone; without it a clue is refus
 files/words-wordnet.tsv, a clue's words are found by meaning and the model's ideas alone.
 """
 
-from .connector import AraConnector, describe_status, describe_unready
+from .connector import AraConnector
 from .desk import Desk, word_check
+from .llama import LlamaServer
 from .service import IS_STRANDS_AVAILABLE, AgentService
+from .source import describe_status, describe_unready
 
-__all__ = ["AgentService", "AraConnector", "Desk", "IS_STRANDS_AVAILABLE", "describe_status", "describe_unready",
-           "word_check"]
+__all__ = ["AgentService", "AraConnector", "Desk", "IS_STRANDS_AVAILABLE", "LlamaServer", "describe_status",
+           "describe_unready", "word_check"]

@@ -1,14 +1,15 @@
 """`AgentService`: a request answered by the language model, the tiles its tools -- the /IOTCONNECT app's `agent`
 command and the calibration app's Chat page, the same way.
 
-    agent = AgentService(AraConnector(), desk, on_say=lambda text, is_ok: print(text))
+    agent = AgentService(LlamaServer(), desk, on_say=lambda text, is_ok: print(text))
     agent.ask("a 7-letter word")            # the answer, after seconds; CommandError if it cannot be asked
     agent.submit("go", source="page")       # the same on a thread of its own: the page follows `state()`
     agent.stop()                            # the request being answered, cut short
     agent.forget()                          # a new visitor: the conversation starts again
+    agent.close()                           # the app stops: a model server it started stops too
     agent.trace(n)                          # what went to and from the model for answer `n` of the chat
 
-The property-alarm demo's design (`app/agent.py` there): the model in another process (`connector.py`), strands-
+The property-alarm demo's design (`app/agent.py` there): the model in another process (`source.py`), strands-
 agents asking it, a new strands `Agent` for every request, nothing streamed, every tool call printed -- the model's
 last sentence says what it meant to do, not what it did. On top of it:
 
@@ -24,8 +25,8 @@ be set down or looked at, but words can be found in the tiles left. The first re
 at the tiles again before the model is asked, unless someone has since: the visitor has likely put them back.
 
 **Each request starts afresh**, told the letters and what happened before in a line (`chat.py`), never its history:
-the window is 4096 tokens, and every model call of a request reads the whole of it again. What went to and from the
-model is kept with its answer, for the page (`trace()`).
+the Ara240's window is 4096 tokens, and every model call of a request reads the whole of it again. What went to and
+from the model is kept with its answer, for the page (`trace()`).
 
 **Bounded, not queued.** One request at a time: another, while one is answered, is refused, and so is a request
 before the model is ready -- with how far it has got. At most MAX_STEPS tool calls a request, the rest refused with
@@ -45,7 +46,7 @@ from typing import Any, Callable, List, Literal, Optional, Tuple
 from ..commands import CommandError
 from . import prompt
 from .chat import NOT_PLACED, PLACED, PLACING, PROPOSED, Chat, Turn
-from .connector import READY, ModelSource, describe_unready
+from .source import READY, ModelSource, describe_unready
 from .desk import Desk
 from .dictionary import Dictionary
 from .finder import GIVEN, WordFinder
@@ -138,6 +139,9 @@ class AgentService:
 
     def forget(self) -> None:
         self.chat.forget()
+
+    def close(self) -> None:
+        self.source.stop()
 
     def state(self) -> dict:
         """For the Chat page: the model, the conversation, the request being answered and the word being set down."""
@@ -282,7 +286,8 @@ class AgentService:
         if want == "word" and not word:
             word, clue = clue, ""                       # the user's word, given as a clue
         if word and not is_word_given(request.text):
-            word, clue = "", clue or word               # "a fruit": a clue, not the word FRUIT
+            # "a fruit": a clue, not the word FRUIT; a word nowhere in the request, the model's own: neither.
+            word, clue = "", clue or (word if word.lower() in request.text.lower() else "")
         clue = meaningful_clue(clue)
         relation = RELATION.search(request.text)
         if clue and relation and not RELATION.search(clue):
@@ -417,7 +422,7 @@ def _sentence_case(answer: str, keep: List[str]) -> str:
 
 
 def _openai_spec(decorated) -> dict:
-    """A strands tool as the connector is sent it, for its probe: the same guide built for the same tools."""
+    """A strands tool as the server is sent it, for its probe: the same guide built for the same tools."""
     spec = decorated.tool_spec
     return {"type": "function", "function": {"name": spec["name"], "description": spec["description"],
                                              "parameters": spec["inputSchema"]["json"]}}

@@ -106,7 +106,7 @@ The app's `agent` command, by the same service (`applib/agent/`). The tiles are 
   (`finder.py`). A tool call the model writes out as text is made all the same (`repair.py`).
 - The model is told what happened before in one line, the last word and what became of it, never the conversation.
   NEW VISITOR, or `chat.VISIT_QUIET_S` without a request, starts that again.
-- One request at a time. Without the connector, or before the model is ready, the page says where the model is.
+- One request at a time. Without the model installed, or before it is ready, the page says where the model is.
 
 ## Where things are
 
